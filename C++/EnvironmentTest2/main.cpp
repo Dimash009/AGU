@@ -1,5 +1,6 @@
 #include <iostream>
 #include <string>
+#include <stdexcept>
 
 #include "MassConverter.h"
 
@@ -24,7 +25,6 @@ std::ostream& operator<<(std::ostream& os, NMassConverter::EMassConversionType c
 
 int main(int argc, char* argv[])
 {
-    // Теперь достаточно 4 аргументов (плюс имя программы = 5)
     if (argc != 5)
     {
         std::cerr << "Usage: --in <input> --ct <conversion_type>" << std::endl;
@@ -35,7 +35,6 @@ int main(int argc, char* argv[])
     double input_value = 0.0;
     int conversion_type = -1;
     
-    // Разбор аргументов командной строки
     for (int i = 1; i < argc; i += 2)
     {
         if (i + 1 >= argc)
@@ -64,14 +63,13 @@ int main(int argc, char* argv[])
             try
             {
                 conversion_type = std::stoi(value);
-                // Проверяем, что тип от 0 до 4 включительно
                 if (conversion_type < 0 || conversion_type > 4)
                 {
                     std::cerr << "Error: Invalid conversion type '" << value << "'. Must be 0, 1, 2, 3, or 4." << std::endl;
                     return 1;
                 }
             }
-            catch (const std::exception& e)
+            catch (const std::exception&)
             {
                 std::cerr << "Error: Invalid conversion type '" << value << "'. Must be a number." << std::endl;
                 return 1;
@@ -84,9 +82,16 @@ int main(int argc, char* argv[])
         }
     }
     
-    // Приводим int к типу enum и вызываем конвертацию
     auto ct = static_cast<NMassConverter::EMassConversionType>(conversion_type);
-    std::cout << input_value << " " << ct << " equals " << NMassConverter::Convert(input_value, ct) << std::endl;
+    
+    try
+    {
+        std::cout << input_value << " " << ct << " equals " << NMassConverter::Convert(input_value, ct) << std::endl;
+    }
+    catch (const std::exception& e)
+    {
+        std::cerr << "Error: " << e.what() << std::endl;
+    }
 
     return 0;
 }
